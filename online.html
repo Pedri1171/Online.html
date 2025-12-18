@@ -1,0 +1,117 @@
+<!DOCTYPE html><html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tienda de Ropa</title>
+  <style>
+    body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:#f2f2f2}
+    header{background:linear-gradient(135deg,#111,#333);color:#fff;padding:25px;text-align:center}
+    nav{background:#fff;padding:10px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+    nav a{color:#111;margin:0 12px;text-decoration:none;font-weight:600}
+    .container{padding:20px}
+    .filters{text-align:center;margin-bottom:20px}
+    .filters button{margin:5px;padding:10px 18px;border:none;border-radius:20px;cursor:pointer;background:#111;color:#fff}
+    .products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+    .product{background:#fff;border-radius:14px;padding:15px;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.1);transition:.3s}
+    .product:hover{transform:translateY(-4px)}
+    .product img{width:100%;border-radius:12px;height:220px;object-fit:cover}
+    .product h3{margin:10px 0 5px}
+    .product p{margin:5px 0;color:#555}
+    .actions a{display:inline-block;margin:5px;padding:8px 12px;border-radius:20px;text-decoration:none;font-size:14px}
+    .wa{background:#25D366;color:#fff}
+    .sms{background:#007AFF;color:#fff}
+    .call{background:#111;color:#fff}
+    .upload{margin-top:8px;font-size:13px}
+    footer{background:#111;color:#fff;text-align:center;padding:15px;margin-top:25px}
+  </style>
+</head>
+<body><header>
+  <h1>Mi Tienda Online</h1>
+  <p>Ropa, zapatos y todo tipo de artículos</p>
+</header><nav>
+  <a href="#productos">Productos</a>
+  <a href="#compartir">Compartir tienda</a>
+  <a href="#contacto">Contacto</a>
+</nav><div class="container" id="productos">
+  <h2>Productos</h2>
+  <div class="filters">
+    <button onclick="mostrarSeccion('ropa')">Ropa</button>
+    <button onclick="mostrarSeccion('zapatos')">Zapatos</button>
+    <button onclick="mostrarSeccion('otros')">Otros</button>
+    <button onclick="agregarProducto()">➕ Agregar producto</button>
+  </div>
+  <h2 id="ropa">🧥 Ropa</h2>
+  <div class="products" id="ropaContainer"></div>  <h2 id="zapatos">👟 Zapatos</h2>
+  <div class="products" id="zapatosContainer"></div>  <h2 id="otros">📦 Otros</h2>
+  <div class="products" id="otrosContainer"></div>
+</div><script>
+let contador = localStorage.getItem('contador') ? parseInt(localStorage.getItem('contador')) : 0;
+
+function crearProducto(cat){
+  contador++;
+  localStorage.setItem('contador',contador);
+  const id='prod'+contador;
+  const div=document.createElement('div');
+  div.className='product '+cat;
+  div.innerHTML=`
+    <img id="img_${id}">
+    <input class="upload" type="file" accept="image/*" onchange="guardarImagen(event,'img_${id}')">
+    <h3 contenteditable="true" id="name_${id}">Nuevo producto</h3>
+    <p>$<span contenteditable="true" id="price_${id}">0.00</span></p>
+    <div class="actions">
+      <a class="wa" href="https://wa.me/52644017" target="_blank">Comprar por WhatsApp</a>
+    </div>`;
+  document.getElementById(cat+'Container').appendChild(div);
+}
+
+function agregarProducto(){
+  const cat=prompt('Escribe la categoría: ropa, zapatos u otros');
+  if(cat==='ropa'||cat==='zapatos'||cat==='otros') crearProducto(cat);
+}
+
+function guardarImagen(e,id){const r=new FileReader();r.onload=ev=>{document.getElementById(id).src=ev.target.result;localStorage.setItem(id,ev.target.result)};r.readAsDataURL(e.target.files[0])}
+
+function mostrarSeccion(cat){document.getElementById(cat).scrollIntoView({behavior:'smooth'})}
+
+window.onload=function(){for(let k in localStorage){if(k.startsWith('img_')){document.getElementById(k.replace('img_','img_')).src=localStorage.getItem(k)}}}
+</script><script>
+function filtrar(cat){document.querySelectorAll('.product').forEach(p=>{p.style.display=(cat==='todos'||p.classList.contains(cat))?'block':'none'})}
+function cambiarImagen(e,id){const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=function(ev){const imgData=ev.target.result;document.getElementById(id).src=imgData;localStorage.setItem(id,imgData)};reader.readAsDataURL(file)}
+window.onload=function(){const link=window.location.href;document.getElementById('shopLink').value=link;['img1','img2','price1','price2'].forEach(id=>{const data=localStorage.getItem(id);if(data){if(id.includes('img')){document.getElementById(id).src=data}else{document.getElementById(id).innerText=data}}})}
+function copiarLink(){const input=document.getElementById('shopLink');input.select();input.setSelectionRange(0,99999);document.execCommand('copy');alert('Enlace copiado. Ya puedes compartirlo')}
+document.addEventListener('input',e=>{if(e.target.id){localStorage.setItem(e.target.id,e.target.innerText)}});
+</script><script>
+function filtrar(categoria) {
+  const productos = document.querySelectorAll('.product');
+  productos.forEach(p => {
+    if (categoria === 'todos' || p.classList.contains(categoria)) {
+      p.style.display = 'block';
+    } else {
+      p.style.display = 'none';
+    }
+  });
+}
+</script></div><div class="container" id="compartir">
+  <h2>🔗 Comparte tu tienda</h2>
+  <p>Copia y comparte este enlace en tus redes sociales:</p>
+  <input id="shopLink" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc" readonly>
+  <button style="margin-top:10px;padding:10px 20px;border:none;border-radius:20px;background:#25D366;color:#fff" onclick="copiarLink()">Copiar enlace</button>
+</div><div class="container" id="pago">
+  <h2>💳 Forma de compra</h2>
+  <p>Para comprar cualquier producto:</p>
+  <ol>
+    <li>Toca <b>“Comprar por WhatsApp”</b></li>
+    <li>Escríbeme el producto que deseas</li>
+    <li>Te indico precio final y forma de pago</li>
+    <li>Confirmamos y coordinamos la entrega</li>
+  </ol>
+  <p style="color:#555;font-size:14px">✔️ Pago seguro • ✔️ Atención directa • ✔️ Sin riesgos</p>
+</div><div class="container" id="contacto">
+  <h2>Contacto</h2>
+  <p>📱 Teléfono: <a href="tel:52644017">52644017</a></p>
+  <p>💬 WhatsApp: <a href="https://wa.me/52644017" target="_blank">Escríbeme por WhatsApp</a></p>
+  <p>✉️ Mensaje SMS: <a href="sms:52644017">Envíame un mensaje</a></p>
+</div><footer>
+  <p>© 2025 Mi Tienda de Ropa. Todos los derechos reservados.</p>
+</footer></body>
+</html>
